@@ -9,6 +9,7 @@ class User extends Model {
   public password!: string;
   public level!: string;
   public goal!: string;
+  public avatar!: string | null;
 }
 
 User.init(
@@ -46,6 +47,11 @@ User.init(
 
     goal: {
       type: DataTypes.STRING,
+    },
+
+    avatar: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
   },
   {

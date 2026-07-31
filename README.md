@@ -110,8 +110,31 @@ Then edit `server/.env` with your values:
 | `JWT_SECRET` | JWT signing secret (random string) |
 | `JWT_REFRESH_SECRET` | JWT refresh secret (different random string) |
 | `OPENAI_API_KEY` | Your OpenAI API key |
+| `GOOGLE_CLIENT_ID` | Google OAuth Web client ID (for Login with Google) |
 
-### 4. Run the Application
+Then create a root `.env` (copy from `.env.example`) and add:
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_GOOGLE_CLIENT_ID` | Same Google OAuth Web client ID as above |
+
+### 4. Google Sign-In Setup (free)
+
+Login with Google uses **Google Identity Services** — free, no credit card required.
+
+1. Go to [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials)
+2. **Create credentials → OAuth client ID → Web application**
+3. Under **Authorized JavaScript origins** add: `http://localhost:3333`
+4. Copy the **Client ID** into both:
+   - `server/.env` → `GOOGLE_CLIENT_ID`
+   - root `.env` → `VITE_GOOGLE_CLIENT_ID`
+
+> The server verifies the Google ID token on `POST /api/v1/auth/google` using the
+> free `google-auth-library`. If a Google email isn't registered yet, an account is
+> created automatically. If the Client ID isn't set, the login page shows a
+> graceful "coming soon" fallback instead of breaking.
+
+### 5. Run the Application
 
 **One command starts both frontend and backend:**
 
@@ -141,6 +164,7 @@ Open http://localhost:3000 in your browser. API requests from the frontend are a
 |--------|----------|-------------|------|
 | POST | `/register` | Register new user | No |
 | POST | `/login` | Login user | No |
+| POST | `/google` | Login / auto-register with Google ID token | No |
 | GET | `/profile` | Get user profile | Yes |
 | PUT | `/profile` | Update profile | Yes |
 | PUT | `/change-password` | Change password | Yes |

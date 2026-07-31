@@ -4,6 +4,7 @@ export interface User {
   email: string;
   level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
   goal: string;
+  avatar?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -12,7 +12,9 @@ import type {
 import {
   AUTH_REGISTER,
   AUTH_LOGIN,
+  AUTH_GOOGLE,
   AUTH_PROFILE,
+  AUTH_PROFILE_PHOTO,
   AUTH_CHANGE_PASSWORD,
   AUTH_REFRESH_TOKEN,
   AUTH_LOGOUT,
@@ -33,6 +35,12 @@ export const authApi = {
       payload
     ),
 
+  googleLogin: (credential: string) =>
+    apiClient.post<{ success: boolean; message: string; data: AuthResponse }>(
+      AUTH_GOOGLE,
+      { credential }
+    ),
+
   getProfile: () =>
     apiClient.get<{ success: boolean; message: string; data: User }>(
       AUTH_PROFILE
@@ -43,6 +51,18 @@ export const authApi = {
       AUTH_PROFILE,
       payload
     ),
+
+  updateProfilePhoto: (file: File) => {
+    const formData = new FormData();
+    formData.append("avatar", file);
+    // Don't set Content-Type manually — letting axios/browser set it ensures
+    // the multipart boundary is appended correctly for multer to parse.
+    return apiClient.put<{ success: boolean; message: string; data: User }>(
+      AUTH_PROFILE_PHOTO,
+      formData,
+      { headers: { "Content-Type": undefined } }
+    );
+  },
 
   changePassword: (payload: ChangePasswordPayload) =>
     apiClient.put<{ success: boolean; message: string; data: unknown }>(
