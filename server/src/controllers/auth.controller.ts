@@ -6,7 +6,7 @@ import authService from "../services/auth.service";
 import { successResponse } from "../responses/apiResponse";
 
 import { HTTP_STATUS } from "../constants/httpStatus";
-import { changePasswordSchema, refreshTokenSchema, updateProfileSchema, registerSchema, loginSchema, logoutSchema, forgotPasswordSchema, resetPasswordSchema } from "../validations/auth.validation";
+import { changePasswordSchema, refreshTokenSchema, updateProfileSchema, registerSchema, loginSchema, googleLoginSchema, logoutSchema, forgotPasswordSchema, resetPasswordSchema } from "../validations/auth.validation";
 import AppError from "../utils/AppError";
 
 
@@ -47,6 +47,26 @@ class AuthController {
             return successResponse(
                 res,
                 "User logged in successfully",
+                data,
+                HTTP_STATUS.OK
+            );
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async googleLogin(req: Request, res: Response, next: NextFunction) {
+        try {
+            const body = req.body || {};
+            const { error } = googleLoginSchema.validate(body);
+            if (error) {
+                throw new AppError(error.details[0].message, HTTP_STATUS.BAD_REQUEST);
+            }
+            const data = await authService.googleLogin(body);
+
+            return successResponse(
+                res,
+                "Logged in with Google successfully",
                 data,
                 HTTP_STATUS.OK
             );
@@ -102,6 +122,35 @@ class AuthController {
         } catch (error) {
             next(error);
         };
+    }
+
+    async updateProfilePhoto(
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) {
+        try {
+            if (!req.file) {
+                throw new AppError(
+                    "No photo uploaded",
+                    HTTP_STATUS.BAD_REQUEST
+                );
+            }
+
+            const data = await authService.updateProfilePhoto(
+                req.user!.id,
+                req.file.filename
+            );
+
+            return successResponse(
+                res,
+                "Profile photo updated successfully",
+                data,
+                HTTP_STATUS.OK
+            );
+        } catch (error) {
+            next(error);
+        }
     }
 
     async changePassword(

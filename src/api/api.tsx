@@ -24,7 +24,9 @@ const base_api = "";
 // -----------------------------------------------------------------------------
 export const AUTH_REGISTER = `${base_api}/auth/register`;
 export const AUTH_LOGIN = `${base_api}/auth/login`;
+export const AUTH_GOOGLE = `${base_api}/auth/google`;
 export const AUTH_PROFILE = `${base_api}/auth/profile`;
+export const AUTH_PROFILE_PHOTO = `${base_api}/auth/profile/photo`;
 export const AUTH_CHANGE_PASSWORD = `${base_api}/auth/change-password`;
 export const AUTH_REFRESH_TOKEN = `${base_api}/auth/refresh-token`;
 export const AUTH_LOGOUT = `${base_api}/auth/logout`;

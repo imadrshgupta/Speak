@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { getErrorMessage } from "../../utils/error";
 import Button from "../../components/common/Button";
@@ -9,7 +9,8 @@ import { getLevelLabel } from "../../utils/helpers";
 import { authApi } from "../../api/auth.api";
 
 export default function ProfilePage() {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, updateProfilePhoto } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Profile form state
   const [form, setForm] = useState({
@@ -33,6 +34,11 @@ export default function ProfilePage() {
   const [passwordError, setPasswordError] = useState("");
   const [showPasswordForm, setShowPasswordForm] = useState(false);
 
+  // Profile photo state
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [photoMessage, setPhotoMessage] = useState("");
+  const [photoError, setPhotoError] = useState("");
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -40,6 +46,39 @@ export default function ProfilePage() {
     setForm((prev) => ({ ...prev, [name]: value }));
     setMessage("");
     setError("");
+  };
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Client-side validation
+    if (!file.type.startsWith("image/")) {
+      setPhotoError("Please choose an image file");
+      setPhotoMessage("");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError("Image must be smaller than 5MB");
+      setPhotoMessage("");
+      return;
+    }
+
+    setIsUploadingPhoto(true);
+    setPhotoError("");
+    setPhotoMessage("");
+
+    try {
+      await updateProfilePhoto(file);
+      setPhotoMessage("Profile photo updated successfully!");
+    } catch (err) {
+      setPhotoError(
+        getErrorMessage(err, "Failed to update profile photo. Please try again.")
+      );
+    } finally {
+      setIsUploadingPhoto(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
@@ -135,16 +174,59 @@ export default function ProfilePage() {
       {/* Profile Overview */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center text-2xl font-bold">
-            {user?.name?.charAt(0)?.toUpperCase() || "U"}
+          {/* Avatar with photo upload */}
+          <div className="relative group shrink-0">
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt={`${user.name}'s profile`}
+                className="w-16 h-16 rounded-full object-cover border-2 border-primary-100"
+              />
+            ) : (
+              <div className="w-16 h-16 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center text-2xl font-bold">
+                {user?.name?.charAt(0)?.toUpperCase() || "U"}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploadingPhoto}
+              title="Change profile photo"
+              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary-600 text-white flex items-center justify-center shadow-md border-2 border-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isUploadingPhoto ? (
+                <svg className="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              ) : (
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              )}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="hidden"
+              onChange={handlePhotoChange}
+            />
           </div>
-          <div className="flex-1">
-            <h2 className="text-lg font-semibold text-gray-900">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-lg font-semibold text-gray-900 truncate">
               {user?.name || "User"}
             </h2>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 truncate">
               {user?.email} · {getLevelLabel(user?.level || "BEGINNER")}
             </p>
+            {photoMessage && (
+              <p className="mt-1 text-xs text-green-600">{photoMessage}</p>
+            )}
+            {photoError && (
+              <p className="mt-1 text-xs text-red-500">{photoError}</p>
+            )}
           </div>
           <Button
             variant="secondary"

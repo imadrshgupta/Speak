@@ -18,6 +18,10 @@ export const loginSchema = Joi.object({
     password: Joi.string().required(),
 });
 
+export const googleLoginSchema = Joi.object({
+    credential: Joi.string().required(),
+});
+
 export const updateProfileSchema = Joi.object({
     name: Joi.string().min(3).max(50),
 

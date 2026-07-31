@@ -11,7 +11,6 @@ export interface LoginUserDto {
     password: string;
 }
 
-
-
-
-
+export interface GoogleLoginDto {
+    credential: string;
+}

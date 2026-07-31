@@ -50,6 +50,18 @@ export const errorMiddleware = (
         });
     }
 
+    // Handle multer upload errors (file too large, unexpected file, etc.)
+    if (err.name === "MulterError") {
+        let message = "Upload failed";
+        if ((err as any).code === "LIMIT_FILE_SIZE") {
+            message = "File too large. Maximum allowed size is 5MB.";
+        }
+        return res.status(400).json({
+            success: false,
+            message,
+        });
+    }
+
     // Handle Joi validation errors (in case one slips through)
     if ((err as any).isJoi) {
         return res.status(400).json({

@@ -1,12 +1,15 @@
 import User from "../models/user.model";
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken, } from "../utils/jwt";
 import { comparePassword, hashPassword } from "../utils/password";
-import { LoginUserDto, RegisterUserDto } from "../types/auth.types";
+import { LoginUserDto, RegisterUserDto, GoogleLoginDto } from "../types/auth.types";
 import AppError from "../utils/AppError";
 import { HTTP_STATUS } from "../constants/httpStatus";
 import RefreshToken from "../models/refreshToken.model";
 import PasswordResetToken from "../models/passwordResetToken";
 import crypto from "crypto";
+import { OAuth2Client } from "google-auth-library";
+import path from "path";
+import fs from "fs";
 
 class AuthService {
     async registerUser(data: RegisterUserDto) {
@@ -40,11 +43,112 @@ class AuthService {
         const accessToken = generateAccessToken(userId);
         const refreshToken = generateRefreshToken(userId);
 
+        // Persist the refresh token (consistent with login & Google login)
+        await RefreshToken.create({
+            user_id: userId,
+            token: refreshToken,
+            expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        });
+
         const userData = user.toJSON();
 
         delete userData.password;
 
         //Return response
+        return {
+            user: userData,
+            accessToken,
+            refreshToken,
+        };
+    }
+
+    /**
+     * Log in (or auto-register) a user via a Google ID token.
+     *
+     * The `credential` is the JWT returned by Google Identity Services.
+     * It is verified against the configured GOOGLE_CLIENT_ID; if the
+     * email is not registered yet, a user is created on the fly with
+     * a random (unusable) password so the NOT NULL constraint holds.
+     */
+    async googleLogin(data: GoogleLoginDto) {
+        const googleClientId = process.env.GOOGLE_CLIENT_ID;
+
+        if (!googleClientId) {
+            throw new AppError(
+                "Google login is not configured on the server",
+                HTTP_STATUS.SERVICE_UNAVAILABLE
+            );
+        }
+
+        // Verify the ID token signature + audience (free, server-side).
+        // A failed verification surfaces as a clean 401, never a 500.
+        let payload;
+        try {
+            const client = new OAuth2Client(googleClientId);
+            const ticket = await client.verifyIdToken({
+                idToken: data.credential,
+                audience: googleClientId,
+            });
+            payload = ticket.getPayload();
+        } catch (error) {
+            console.error("[GoogleLogin] Token verification failed:", error);
+            throw new AppError(
+                "Invalid Google credential",
+                HTTP_STATUS.UNAUTHORIZED
+            );
+        }
+
+        // Only trust accounts with a verified email address
+        if (!payload?.email || !payload.email_verified) {
+            throw new AppError(
+                "Invalid Google account",
+                HTTP_STATUS.UNAUTHORIZED
+            );
+        }
+
+        let user = await User.findOne({
+            where: { email: payload.email },
+        });
+
+        // Auto-register new Google users (password is random & unusable).
+        // If two requests race to create the same email, re-fetch instead.
+        if (!user) {
+            const randomPassword = crypto.randomBytes(24).toString("hex");
+            const hashedPassword = await hashPassword(randomPassword);
+
+            try {
+                user = await User.create({
+                    name: payload.name || payload.email.split("@")[0],
+                    email: payload.email,
+                    password: hashedPassword,
+                    level: "BEGINNER",
+                    goal: "General Fluency",
+                });
+            } catch (err: any) {
+                if (err?.name === "SequelizeUniqueConstraintError") {
+                    user = await User.findOne({
+                        where: { email: payload.email },
+                    });
+                    if (!user) throw err;
+                } else {
+                    throw err;
+                }
+            }
+        }
+
+        const userId = user.getDataValue("id");
+        const accessToken = generateAccessToken(userId);
+        const refreshToken = generateRefreshToken(userId);
+
+        await RefreshToken.create({
+            user_id: userId,
+            token: refreshToken,
+            expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        });
+
+        const userData = user.toJSON();
+        delete userData.password;
+
         return {
             user: userData,
             accessToken,
@@ -118,6 +222,29 @@ class AuthService {
 
         return userData;
 
+    }
+
+    async updateProfilePhoto(userId: string, filename: string) {
+        const user = await User.findByPk(userId);
+        if (!user) {
+            throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+        }
+
+        const avatarUrl = `/uploads/avatars/${filename}`;
+
+        // Delete the previous avatar file (if it was locally hosted) to avoid orphans
+        const oldAvatar: string | null = user.getDataValue("avatar");
+        if (oldAvatar && oldAvatar.startsWith("/uploads/")) {
+            const oldPath = path.join(process.cwd(), oldAvatar);
+            fs.unlink(oldPath, () => { /* ignore missing files */ });
+        }
+
+        await user.update({ avatar: avatarUrl });
+
+        const userData = user.toJSON();
+        delete userData.password;
+
+        return userData;
     }
 
     async changePassword(

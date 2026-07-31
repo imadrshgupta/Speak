@@ -8,6 +8,7 @@ import {
 } from "react";
 import type {
   User,
+  AuthResponse,
   RegisterPayload,
   LoginPayload,
   UpdateProfilePayload,
@@ -19,9 +20,11 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<void>;
+  googleLogin: (credential: string) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (payload: UpdateProfilePayload) => Promise<void>;
+  updateProfilePhoto: (file: File) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -47,9 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  const login = useCallback(async (payload: LoginPayload) => {
-    const { data } = await authApi.login(payload);
-    const { user: userData, accessToken, refreshToken } = data.data;
+  const persistAuth = useCallback((authData: AuthResponse) => {
+    const { user: userData, accessToken, refreshToken } = authData;
 
     localStorage.setItem("accessToken", accessToken);
     localStorage.setItem("refreshToken", refreshToken);
@@ -57,15 +59,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(userData);
   }, []);
 
-  const register = useCallback(async (payload: RegisterPayload) => {
-    const { data } = await authApi.register(payload);
-    const { user: userData, accessToken, refreshToken } = data.data;
+  const login = useCallback(
+    async (payload: LoginPayload) => {
+      const { data } = await authApi.login(payload);
+      persistAuth(data.data);
+    },
+    [persistAuth]
+  );
 
-    localStorage.setItem("accessToken", accessToken);
-    localStorage.setItem("refreshToken", refreshToken);
-    localStorage.setItem("user", JSON.stringify(userData));
-    setUser(userData);
-  }, []);
+  const googleLogin = useCallback(
+    async (credential: string) => {
+      const { data } = await authApi.googleLogin(credential);
+      persistAuth(data.data);
+    },
+    [persistAuth]
+  );
+
+  const register = useCallback(
+    async (payload: RegisterPayload) => {
+      const { data } = await authApi.register(payload);
+      persistAuth(data.data);
+    },
+    [persistAuth]
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -91,6 +107,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(updatedUser);
   }, []);
 
+  const updateProfilePhoto = useCallback(async (file: File) => {
+    const { data } = await authApi.updateProfilePhoto(file);
+    const updatedUser = data.data;
+
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+    setUser(updatedUser);
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -98,9 +122,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!user,
         isLoading,
         login,
+        googleLogin,
         register,
         logout,
         updateProfile,
+        updateProfilePhoto,
       }}
     >
       {children}
