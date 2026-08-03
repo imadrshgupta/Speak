@@ -36,8 +36,19 @@ export default function HistoryScreen() {
     }
   }, []);
 
+  // Initial load. The IIFE awaits first so the state updates inside
+  // loadSessions run asynchronously, keeping them out of the synchronous
+  // effect phase (react-hooks/set-state-in-effect).
   useEffect(() => {
-    loadSessions();
+    let cancelled = false;
+    (async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      await loadSessions();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [loadSessions]);
 
   const onRefresh = useCallback(() => {

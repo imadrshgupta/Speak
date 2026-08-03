@@ -106,7 +106,7 @@ export default function PracticeScreen() {
     timer.stop();
     // Note: interim text is flushed inside the speech hook's stop() so we don't
     // double-append here.
-  }, [speech, timer]);
+  }, [manualMode, speech, timer]);
 
   const changeTopic = useCallback(() => {
     stopRecording();
@@ -261,9 +261,7 @@ export default function PracticeScreen() {
           {manualMode && (
             <View style={styles.manualNotice}>
               <Text style={styles.manualNoticeText}>
-                ℹ️ Speech recognition isn't available in this build — you'll type
-                your response instead. Build with `npx expo run:android` /
-                `run:ios` to enable voice recording.
+                {"ℹ️ Speech recognition isn't available in this build — you'll type your response instead. Build with `npx expo run:android` / `run:ios` to enable voice recording."}
               </Text>
             </View>
           )}

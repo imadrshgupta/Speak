@@ -8,6 +8,7 @@ import {
 } from "../lib/storage";
 import { emitAuthExpired } from "../lib/authEvents";
 
+// eslint-disable-next-line import/no-named-as-default-member -- axios is a CJS module; its default export is used deliberately throughout this file
 const apiClient = axios.create({
   baseURL: API_V1_URL,
   headers: {
@@ -17,7 +18,7 @@ const apiClient = axios.create({
 
 // Token refresh mutex to prevent multiple simultaneous refresh calls
 let isRefreshing = false;
-let refreshSubscribers: Array<(token: string) => void> = [];
+let refreshSubscribers: ((token: string) => void)[] = [];
 
 function onRefreshed(token: string) {
   refreshSubscribers.forEach((callback) => callback(token));

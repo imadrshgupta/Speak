@@ -44,7 +44,12 @@ interface UseSpeechRecognitionResult {
  * `false` and the UI offers a manual transcript input instead.
  */
 export function useSpeechRecognition(): UseSpeechRecognitionResult {
-  const [available, setAvailable] = useState<boolean | null>(null);
+  // If the native module is missing (e.g. Expo Go without a dev build) we can
+  // know that synchronously, so derive the initial state instead of setting it
+  // inside an effect (react-hooks/set-state-in-effect).
+  const [available, setAvailable] = useState<boolean | null>(() =>
+    loadSpeechModule() ? null : false
+  );
   const [recognizing, setRecognizing] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [interimTranscript, setInterimTranscript] = useState("");
@@ -56,10 +61,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionResult {
   useEffect(() => {
     let mounted = true;
     const mod = loadSpeechModule();
-    if (!mod) {
-      if (mounted) setAvailable(false);
-      return;
-    }
+    if (!mod) return;
     (async () => {
       try {
         const ok = await mod.ExpoSpeechRecognitionModule.isRecognitionAvailable();

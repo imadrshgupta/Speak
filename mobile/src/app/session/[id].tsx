@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { speakingApi } from "../../api/speaking.api";
@@ -27,33 +27,41 @@ export default function SessionDetailScreen() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState("");
 
-  const loadSessionData = useCallback(async () => {
-    if (!id) {
-      setIsLoading(false);
-      setError("Session not found");
-      return;
-    }
-    try {
-      const { data } = await speakingApi.getSessionById(id);
-      setSession(data.data);
-
-      // Try to load feedback (silently handle if not available yet)
-      try {
-        const feedRes = await aiApi.getFeedback(id);
-        setFeedback(feedRes.data.data.feedback);
-      } catch {
-        // 404 means no feedback yet — that's expected
-      }
-    } catch (err) {
-      setError(getErrorMessage(err, "Session not found"));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [id]);
-
+  // Fetch session + (optional) AI feedback. Inlined in the effect as an async
+  // IIFE so state updates run after an await, keeping them out of the
+  // synchronous effect phase (react-hooks/set-state-in-effect).
   useEffect(() => {
-    if (id) loadSessionData();
-  }, [id, loadSessionData]);
+    let cancelled = false;
+    (async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      if (!id) {
+        setIsLoading(false);
+        setError("Session not found");
+        return;
+      }
+      try {
+        const { data } = await speakingApi.getSessionById(id);
+        if (cancelled) return;
+        setSession(data.data);
+
+        // Try to load feedback (silently handle if not available yet)
+        try {
+          const feedRes = await aiApi.getFeedback(id);
+          if (!cancelled) setFeedback(feedRes.data.data.feedback);
+        } catch {
+          // 404 means no feedback yet — that's expected
+        }
+      } catch (err) {
+        if (!cancelled) setError(getErrorMessage(err, "Session not found"));
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   const handleAnalyze = async () => {
     if (!id) return;

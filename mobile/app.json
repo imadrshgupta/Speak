@@ -1,18 +1,17 @@
 {
   "expo": {
     "name": "SpeakAI",
-    "slug": "speakai-mobile",
+    "slug": "adarshgupta",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "speakai",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
       "icon": "./assets/expo.icon",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "SpeakAI uses the microphone to transcribe your speech during speaking practice.",
-        "NSSpeechRecognitionUsageDescription": "SpeakAI uses speech recognition to convert your speech into text for AI feedback.",
+        "NSMicrophoneUsageDescription": "Allow SpeakAI to use the microphone for speaking practice.",
+        "NSSpeechRecognitionUsageDescription": "Allow SpeakAI to use speech recognition for AI feedback.",
         "NSPhotoLibraryUsageDescription": "SpeakAI needs access to your photos so you can set a profile picture."
       },
       "supportsTablet": true
@@ -28,7 +27,8 @@
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.RECORD_AUDIO"
-      ]
+      ],
+      "package": "com.anonymous.speakaimobile"
     },
     "web": {
       "output": "static",
@@ -57,6 +57,13 @@
           "photosPermission": "Allow SpeakAI to access your photos so you can set a profile picture."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f9201658-2c00-4a18-846d-b5356573eb09"
+      }
+    },
+    "owner": "imadrshguptas-team"
   }
 }

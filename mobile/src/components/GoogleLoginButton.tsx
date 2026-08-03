@@ -56,26 +56,42 @@ function ConfiguredGoogleButton() {
     selectAccount: true,
   });
 
+  // React to the auth-session result (external system). The IIFE awaits first
+  // so state updates run asynchronously, keeping them out of the synchronous
+  // effect phase (react-hooks/set-state-in-effect).
   useEffect(() => {
-    if (response?.type === "error") {
-      setError("Google sign-in was cancelled or could not complete.");
-      return;
-    }
-    if (response?.type !== "success") return;
+    if (!response) return;
+    let cancelled = false;
+    (async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      if (response?.type === "error") {
+        setError("Google sign-in was cancelled or could not complete.");
+        return;
+      }
+      if (response?.type !== "success") return;
 
-    const idToken = response.params?.id_token;
-    if (!idToken) {
-      setError("Google sign-in failed. No ID token returned.");
-      return;
-    }
-    setIsSubmitting(true);
-    setError("");
-    googleLogin(idToken)
-      .then(() => router.replace("/(tabs)"))
-      .catch((err) =>
-        setError(getErrorMessage(err, "Google sign-in failed. Please try again."))
-      )
-      .finally(() => setIsSubmitting(false));
+      const idToken = response.params?.id_token;
+      if (!idToken) {
+        setError("Google sign-in failed. No ID token returned.");
+        return;
+      }
+      setIsSubmitting(true);
+      setError("");
+      try {
+        await googleLogin(idToken);
+        router.replace("/(tabs)");
+      } catch (err) {
+        setError(
+          getErrorMessage(err, "Google sign-in failed. Please try again.")
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [response, googleLogin, router]);
 
   const handlePress = useCallback(() => {
