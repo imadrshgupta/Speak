@@ -4,6 +4,10 @@ import type {
   FeedbackReport,
   Topic,
   PersonalizedSuggestions,
+  TutorChatMessage,
+  TutorChatResponse,
+  TutorConversation,
+  TutorConversationDetail,
 } from "../types/ai.types";
 
 export const aiApi = {
@@ -34,4 +38,32 @@ export const aiApi = {
       message: string;
       data: PersonalizedSuggestions;
     }>("/ai/suggestions"),
+
+  chatWithTutor: (payload: { conversationId?: string; messages: TutorChatMessage[] }) =>
+    apiClient.post<{
+      success: boolean;
+      message: string;
+      data: TutorChatResponse;
+    }>("/ai/tutor/chat", payload),
+
+  listConversations: () =>
+    apiClient.get<{
+      success: boolean;
+      message: string;
+      data: TutorConversation[];
+    }>("/ai/tutor/conversations"),
+
+  getConversation: (conversationId: string) =>
+    apiClient.get<{
+      success: boolean;
+      message: string;
+      data: TutorConversationDetail;
+    }>(`/ai/tutor/conversations/${conversationId}`),
+
+  deleteConversation: (conversationId: string) =>
+    apiClient.delete<{
+      success: boolean;
+      message: string;
+      data: null;
+    }>(`/ai/tutor/conversations/${conversationId}`),
 };

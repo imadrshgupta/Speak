@@ -66,6 +66,7 @@ User.init(
   User.hasMany(models.PasswordResetToken, { foreignKey: "user_id", as: "passwordResetTokens" });
   User.hasMany(models.RefreshToken, { foreignKey: "user_id", as: "refreshTokens"});
   User.hasMany(models.SpeakingSession, { foreignKey: "user_id", as: "speakingSessions"});
+  User.hasMany(models.TutorConversation, { foreignKey: "user_id", as: "tutorConversations"});
 };
 
 export default User;

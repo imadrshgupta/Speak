@@ -8,6 +8,8 @@
     "dev:server": "cd server && npm run dev",
     "dev:client": "vite",
     "dev:mobile": "cd mobile && npm start",
+    "dev:mobile-all": "concurrently -n server,mobile -c blue,yellow \"npm run dev:server\" \"npm run dev:mobile\"",
+    "dev:all": "concurrently -n server,client,mobile -c blue,green,yellow \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:mobile\"",
     "build": "(cd server && npm run build) && tsc -b && vite build",
     "preview": "vite preview"
   },
