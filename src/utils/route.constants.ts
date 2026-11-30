@@ -28,6 +28,7 @@ export const RESET_PASSWORD = `${base_route}/reset-password`;
 // -----------------------------------------------------------------------------
 export const DASHBOARD = `${base_route}/dashboard`;
 export const PRACTICE = `${base_route}/practice`;
+export const TUTOR = `${base_route}/tutor`;
 export const HISTORY = `${base_route}/history`;
 export const SESSION_DETAIL = `${base_route}/session/:id`;
 export const PROFILE = `${base_route}/profile`;
@@ -65,6 +66,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   [RESET_PASSWORD]: "Reset Password",
   [DASHBOARD]: "Dashboard",
   [PRACTICE]: "Practice",
+  [TUTOR]: "AI Tutor",
   [HISTORY]: "History",
   [SESSION_DETAIL]: "Session Details",
   [PROFILE]: "Profile",
@@ -79,6 +81,10 @@ export const BREADCRUMBS: Record<string, { label: string; path: string }[]> = {
   [PRACTICE]: [
     { label: "Dashboard", path: DASHBOARD },
     { label: "Practice", path: PRACTICE },
+  ],
+  [TUTOR]: [
+    { label: "Dashboard", path: DASHBOARD },
+    { label: "AI Tutor", path: TUTOR },
   ],
   [HISTORY]: [
     { label: "Dashboard", path: DASHBOARD },

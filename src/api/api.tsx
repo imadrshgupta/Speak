@@ -49,6 +49,11 @@ export const AI_FEEDBACK = (sessionId: string) =>
   `${base_api}/ai/feedback/${sessionId}`;
 export const AI_TOPICS = `${base_api}/ai/topics`;
 export const AI_SUGGESTIONS = `${base_api}/ai/suggestions`;
+export const AI_TUTOR_CHAT = `${base_api}/ai/tutor/chat`;
+export const AI_TUTOR_CHAT_STREAM = `${base_api}/ai/tutor/chat/stream`;
+export const AI_TUTOR_CONVERSATIONS = `${base_api}/ai/tutor/conversations`;
+export const AI_TUTOR_CONVERSATION_BY_ID = (id: string) =>
+  `${base_api}/ai/tutor/conversations/${id}`;
 
 // -----------------------------------------------------------------------------
 // Example: Additional endpoint patterns (commented for reference)

@@ -3,13 +3,17 @@ import RefreshToken from "./refreshToken.model";
 import PasswordResetToken from "./passwordResetToken";
 import SpeakingSession from "./speakingSesssion.model";
 import aiFeedback from "./aiFeedback";
+import TutorConversation from "./tutorConversation.model";
+import TutorMessage from "./tutorMessage.model";
 
 const models : any = {
     User,
     RefreshToken,
     PasswordResetToken,
     SpeakingSession,
-    aiFeedback
+    aiFeedback,
+    TutorConversation,
+    TutorMessage
 };
 
 Object.keys(models).forEach((modelName) => {

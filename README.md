@@ -36,6 +36,13 @@ speak/
 │   │   └── server.ts       # Server entry point
 │   ├── package.json        # Backend dependencies
 │   └── tsconfig.json       # Backend TypeScript config
+├── mobile/                 # Mobile app (React Native + Expo SDK 57)
+│   ├── src/app/            # Expo Router screens (auth, tabs, session detail)
+│   ├── src/api/            # API client & endpoint functions
+│   ├── src/components/     # Reusable UI components
+│   ├── src/context/        # AuthContext (auth state management)
+│   ├── src/hooks/          # useSpeechRecognition, useTimer
+│   └── src/lib/            # Constants, helpers, storage, error utils
 ├── index.html              # Frontend entry HTML
 ├── package.json            # Root: orchestrates frontend + server
 ├── vite.config.ts          # Vite config with API proxy

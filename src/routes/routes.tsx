@@ -10,6 +10,7 @@ import {
   RESET_PASSWORD,
   DASHBOARD,
   PRACTICE,
+  TUTOR,
   HISTORY,
   SESSION_DETAIL,
   PROFILE,
@@ -29,6 +30,7 @@ const ResetPasswordPage = lazy(() => import("../pages/auth/ResetPasswordPage"));
 // Protected pages
 const DashboardPage = lazy(() => import("../pages/dashboard/DashboardPage"));
 const PracticePage = lazy(() => import("../pages/speaking/PracticePage"));
+const TutorChatPage = lazy(() => import("../pages/tutor/TutorChatPage"));
 const HistoryPage = lazy(() => import("../pages/speaking/HistoryPage"));
 const SessionDetailPage = lazy(() => import("../pages/speaking/SessionDetailPage"));
 const ProfilePage = lazy(() => import("../pages/profile/ProfilePage"));
@@ -74,6 +76,10 @@ export default function AppRoutes() {
         <Route
           path={PRACTICE}
           element={<LazyElement Component={PracticePage} />}
+        />
+        <Route
+          path={TUTOR}
+          element={<LazyElement Component={TutorChatPage} />}
         />
         <Route
           path={HISTORY}
